@@ -116,7 +116,17 @@ public class Brew {
 	 */
 	public void apply(Character character) {
 		for (int i = 0; i < ingredients.size(); i++) {
-			character.add_effect(get_effect(i));
+			switch (ingredients.get(i).get_type()) {
+				case -1: // apply affect
+					character.add_effect(get_effect(i));
+					break;
+				case 0: // apply flat damage
+					flat_damage += ingredients.get(i).get_flat_increase();
+					break;
+			}			
+		}
+		if (character.get_desc() != "It's you!") {
+			character.take_damage(get_flat());
 		}
 	}
 }

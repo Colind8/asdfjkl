@@ -169,6 +169,15 @@ public class Character {
 		df += amount;
 	}
 
+	/***
+	 * Applies damage effects 
+	 * @param amount
+	 */
+	public void take_damage(int amount) {
+		double a = amount * (df / 20);
+		change_hp((int) Math.round(a) * (-1));
+	}
+
 	/**
 	 * Adds the provided effect to the character's active effects.
 	 * @param effect effect object

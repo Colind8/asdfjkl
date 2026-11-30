@@ -10,9 +10,11 @@ public class Item {
 	private String desc;
 	private int amount;
 	private Effect effect;
+	private int flat_increase;
+	private int type; // -1 reserved for effect item, 0-3 reserved for flat increases.
 	
 	/**
-	 * Construct new item
+	 * Construct new item (effect)
 	 * @param name name of the item
 	 * @param desc description of the item
 	 * @param amount amount of the item
@@ -23,6 +25,23 @@ public class Item {
 		this.desc = desc;
 		this.amount = amount;
 		this.effect = effect;
+		flat_increase = 0;
+		type = -1;
+	}
+
+	/**
+	 * Construct new item (flat value increase)
+	 * @param name name of the item
+	 * @param desc description of the item
+	 * @param amount amount of the item
+	 * @param flat_increase effect object the item applies
+	 * @param flat_type 0: damage, 1: health, 2: defense, 3: dexterity
+	 */
+	public Item(String name, String desc, int amount, int flat_increase, int type) {
+		this.name = name;
+		this.desc = desc;
+		this.amount = amount;
+		this.flat_increase = flat_increase;
 	}
 
 	/**
@@ -55,6 +74,22 @@ public class Item {
 	 */
 	public int get_amount() {
 		return amount;
+	}
+
+	/**
+	 * Return flat amount.
+	 * @return int
+	 */
+	public int get_flat_increase() {
+		return flat_increase;
+	}
+
+	/**
+	 * Return item type. -1: effect, 0: flat damage, 1: flat health, 2: flat defense, 3: flat dexterity
+	 * @return int
+	 */
+	public int get_type() {
+		return type;
 	}
 
 	/**

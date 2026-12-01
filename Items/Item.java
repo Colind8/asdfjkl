@@ -18,9 +18,9 @@ public class Item {
 	 * @param name name of the item
 	 * @param desc description of the item
 	 * @param amount amount of the item
-	 * @param effect effect object the item applies
+	 * @param type -1: effect, flats 0: damage, 1: health, 2: defense, 3: dexterity
 	 */
-	public Item(String name, String desc, int amount, Effect effect) {
+	public Item(String name, String desc, int amount, int type, Effect effect) {
 		this.name = name;
 		this.desc = desc;
 		this.amount = amount;
@@ -37,11 +37,12 @@ public class Item {
 	 * @param flat_increase effect object the item applies
 	 * @param flat_type 0: damage, 1: health, 2: defense, 3: dexterity
 	 */
-	public Item(String name, String desc, int amount, int flat_increase, int type) {
+	public Item(String name, String desc, int amount, int type, int flat_increase) {
 		this.name = name;
 		this.desc = desc;
 		this.amount = amount;
 		this.flat_increase = flat_increase;
+		this.type = type;
 	}
 
 	/**

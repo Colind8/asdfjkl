@@ -174,7 +174,8 @@ public class Character {
 	 * @param amount
 	 */
 	public void take_damage(int amount) {
-		double a = amount * (df / 20);
+		double a = amount * (1 - (df * 0.01));
+		System.out.println("taking damage");
 		change_hp((int) Math.round(a) * (-1));
 	}
 

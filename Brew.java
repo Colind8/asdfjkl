@@ -28,7 +28,12 @@ public class Brew {
 	public void add_ingredient(int index) {
 		if (inventory.get_item(index).get_amount() > 0) {
 			Item inv = inventory.get_item(index);
-			ingredients.add(new Item(inv.get_name(), inv.get_desc(), 1, inv.get_effect()));
+			if (inv.get_type() == -1) {
+				ingredients.add(new Item(inv.get_name(), inv.get_desc(), 1, -1, inv.get_effect()));
+			} else {
+				ingredients.add(new Item(inv.get_name(), inv.get_desc(), 1, inv.get_type(), inv.get_flat_increase()));
+			}
+			
 			inventory.get_item(index).change_amount(-1);
 		}
 	}
@@ -118,9 +123,11 @@ public class Brew {
 		for (int i = 0; i < ingredients.size(); i++) {
 			switch (ingredients.get(i).get_type()) {
 				case -1: // apply affect
+					System.out.println("Adding effect.");
 					character.add_effect(get_effect(i));
 					break;
 				case 0: // apply flat damage
+					System.out.println("Increasing flat.");
 					flat_damage += ingredients.get(i).get_flat_increase();
 					break;
 			}			

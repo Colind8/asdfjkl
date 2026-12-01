@@ -1,13 +1,10 @@
-import characters.PlayerCharacter;
-import characters.Slime;
-import effects.HealingEffect;
-import items.Item;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -25,6 +22,18 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 
 public class MainMenuGUI {
+	public interface Actions {
+		void startBattle(String playerName);
+		void brewPotion();
+		void showInventory();
+		void showStatus();
+		void leaveBattle();
+		void addIngredient(int index);
+		void removeIngredient(int index);
+		void throwPotion(boolean targetPlayer);
+		void cancelBrew();
+	}
+
 	private static final Color BACKGROUND = new Color(28, 35, 32);
 	private static final Color PANEL = new Color(42, 52, 46);
 	private static final Color ACCENT = new Color(167, 197, 126);
@@ -36,6 +45,7 @@ public class MainMenuGUI {
 	private final JTextField nameField = new JTextField("Alchemist", 18);
 	private final JLabel playerName = new JLabel();
 	private final JLabel playerHealth = new JLabel();
+	private final JLabel enemyName = new JLabel("Slime");
 	private final JLabel enemyHealth = new JLabel();
 	private final JProgressBar playerHealthBar = new JProgressBar();
 	private final JProgressBar enemyHealthBar = new JProgressBar();
@@ -45,10 +55,10 @@ public class MainMenuGUI {
 	private final JButton statusButton = new JButton("Check status");
 	private final JButton leaveButton = new JButton("Leave battle");
 
-	private PlayerCharacter player;
-	private Slime enemy;
-	private Inventory inventory = new Inventory();
-	private boolean battleFinished;
+	private Actions actions;
+	private JDialog brewDialog;
+	private DefaultListModel<String> inventoryModel;
+	private DefaultListModel<String> brewModel;
 
 	public MainMenuGUI(JFrame frame) {
 		this.frame = frame;
@@ -61,7 +71,144 @@ public class MainMenuGUI {
 		screens.add(createTitleScreen(), "title");
 		screens.add(createBattleScreen(), "battle");
 		frame.setContentPane(screens);
+		showTitle();
+	}
+
+	public void setActions(Actions actions) {
+		this.actions = actions;
+	}
+
+	public void showTitle() {
 		cards.show(screens, "title");
+	}
+
+	public String getEnteredPlayerName() {
+		return nameField.getText().trim();
+	}
+
+	public void showBattle(String player) {
+		playerName.setText(player);
+		battleLog.setText("");
+		leaveButton.setText("Leave battle");
+		cards.show(screens, "battle");
+	}
+
+	public void updateCombatants(String player, int playerHp, int playerMaxHp,
+			String enemy, int enemyHp, int enemyMaxHp) {
+		playerName.setText(player);
+		enemyName.setText(enemy);
+		setHealth(playerHealth, playerHealthBar, playerHp, playerMaxHp);
+		setHealth(enemyHealth, enemyHealthBar, enemyHp, enemyMaxHp);
+	}
+
+	public void appendBattleLog(String message) {
+		if (!message.isEmpty()) {
+			battleLog.append(message);
+			if (!message.endsWith("\n")) {
+				battleLog.append("\n");
+			}
+			battleLog.setCaretPosition(battleLog.getDocument().getLength());
+		}
+	}
+
+	public void setBattleActionsEnabled(boolean enabled) {
+		brewButton.setEnabled(enabled);
+		inventoryButton.setEnabled(enabled);
+		statusButton.setEnabled(enabled);
+	}
+
+	public void showBattleResult(String message) {
+		appendBattleLog(message);
+		setBattleActionsEnabled(false);
+		leaveButton.setText("Return to title");
+	}
+
+	public void showInventory(String contents) {
+		showTextDialog("Inventory", contents);
+	}
+
+	public void showStatus(String status) {
+		showTextDialog("Character status", status);
+	}
+
+	public void showBrewDialog(String player, String enemy,
+			List<String> inventoryItems, List<String> brewIngredients) {
+		brewDialog = new JDialog(frame, "Brew a potion", true);
+		brewDialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+		brewDialog.setLayout(new BorderLayout(12, 12));
+		brewDialog.getRootPane().setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+
+		inventoryModel = new DefaultListModel<>();
+		brewModel = new DefaultListModel<>();
+		JList<String> inventoryList = new JList<>(inventoryModel);
+		JList<String> brewList = new JList<>(brewModel);
+		inventoryList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		brewList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		inventoryList.addListSelectionListener(event -> {
+			if (!event.getValueIsAdjusting() && inventoryList.getSelectedIndex() >= 0
+					&& actions != null) {
+				actions.addIngredient(inventoryList.getSelectedIndex());
+			}
+		});
+		brewList.addListSelectionListener(event -> {
+			if (!event.getValueIsAdjusting() && brewList.getSelectedIndex() >= 0
+					&& actions != null) {
+				actions.removeIngredient(brewList.getSelectedIndex());
+			}
+		});
+		updateBrewLists(inventoryItems, brewIngredients);
+
+		JPanel lists = new JPanel(new GridLayout(1, 2, 12, 0));
+		lists.add(listPanel("Click an ingredient to add it", inventoryList));
+		lists.add(listPanel("Click an ingredient to return it", brewList));
+		brewDialog.add(lists, BorderLayout.CENTER);
+
+		JPanel controls = new JPanel(new GridLayout(1, 2, 8, 0));
+		JButton throwButton = styledButton("Throw potion");
+		JButton cancelButton = new JButton("Cancel");
+		throwButton.addActionListener(event -> {
+			Object[] targets = {player, enemy};
+			int target = JOptionPane.showOptionDialog(brewDialog, "Choose a target:",
+					"Throw potion", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
+					null, targets, enemy);
+			if (target >= 0 && actions != null) {
+				actions.throwPotion(target == 0);
+			}
+		});
+		cancelButton.addActionListener(event -> {
+			if (actions != null) {
+				actions.cancelBrew();
+			}
+		});
+		controls.add(throwButton);
+		controls.add(cancelButton);
+		brewDialog.add(controls, BorderLayout.SOUTH);
+		brewDialog.setSize(620, 340);
+		brewDialog.setLocationRelativeTo(frame);
+		brewDialog.setVisible(true);
+	}
+
+	public void updateBrewLists(List<String> inventoryItems, List<String> brewIngredients) {
+		if (inventoryModel == null || brewModel == null) {
+			return;
+		}
+		inventoryModel.clear();
+		for (String item : inventoryItems) {
+			inventoryModel.addElement(item);
+		}
+		brewModel.clear();
+		for (String ingredient : brewIngredients) {
+			brewModel.addElement(ingredient);
+		}
+	}
+
+	public void closeBrewDialog() {
+		if (brewDialog != null) {
+			brewDialog.dispose();
+			brewDialog = null;
+			inventoryModel = null;
+			brewModel = null;
+		}
 	}
 
 	private JPanel createTitleScreen() {
@@ -75,13 +222,18 @@ public class MainMenuGUI {
 		title.setForeground(ACCENT);
 		title.setFont(new Font(Font.SERIF, Font.BOLD, 38));
 
-		JLabel nameLabel = new JLabel("Type your name in the field below and then begin!", SwingConstants.CENTER);
+		JLabel nameLabel = new JLabel("Type your name in the field below and then begin!",
+				SwingConstants.CENTER);
 		nameLabel.setForeground(TEXT);
 		nameField.setHorizontalAlignment(SwingConstants.CENTER);
 		nameField.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 16));
 
 		JButton playButton = styledButton("Begin adventure");
-		playButton.addActionListener(event -> startBattle());
+		playButton.addActionListener(event -> {
+			if (actions != null) {
+				actions.startBattle(getEnteredPlayerName());
+			}
+		});
 
 		content.add(title);
 		content.add(nameLabel);
@@ -104,7 +256,7 @@ public class MainMenuGUI {
 		JPanel combatants = new JPanel(new GridLayout(1, 2, 18, 0));
 		combatants.setOpaque(false);
 		combatants.add(createCombatantPanel(playerName, playerHealth, playerHealthBar));
-		combatants.add(createCombatantPanel(new JLabel("Slime"), enemyHealth, enemyHealthBar));
+		combatants.add(createCombatantPanel(enemyName, enemyHealth, enemyHealthBar));
 
 		battleLog.setEditable(false);
 		battleLog.setLineWrap(true);
@@ -123,17 +275,38 @@ public class MainMenuGUI {
 		center.add(logScroll, BorderLayout.CENTER);
 		root.add(center, BorderLayout.CENTER);
 
-		JPanel actions = new JPanel(new GridLayout(1, 4, 10, 0));
-		actions.setOpaque(false);
-		brewButton.addActionListener(event -> openBrewDialog());
-		inventoryButton.addActionListener(event -> showInventory());
-		statusButton.addActionListener(event -> showStatus());
-		leaveButton.addActionListener(event -> leaveBattle());
-		actions.add(brewButton);
-		actions.add(inventoryButton);
-		actions.add(statusButton);
-		actions.add(leaveButton);
-		root.add(actions, BorderLayout.SOUTH);
+		JPanel actionsPanel = new JPanel(new GridLayout(1, 4, 10, 0));
+		actionsPanel.setOpaque(false);
+		brewButton.addActionListener(event -> {
+			if (actions != null) {
+				actions.brewPotion();
+			}
+		});
+		inventoryButton.addActionListener(event -> {
+			if (actions != null) {
+				actions.showInventory();
+			}
+		});
+		statusButton.addActionListener(event -> {
+			if (actions != null) {
+				actions.showStatus();
+			}
+		});
+		leaveButton.addActionListener(event -> {
+			if (actions == null) {
+				return;
+			}
+			if (JOptionPane.showConfirmDialog(frame,
+					"Leave this encounter? Your progress in this battle will be lost.",
+					"Leave battle", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+				actions.leaveBattle();
+			}
+		});
+		actionsPanel.add(brewButton);
+		actionsPanel.add(inventoryButton);
+		actionsPanel.add(statusButton);
+		actionsPanel.add(leaveButton);
+		root.add(actionsPanel, BorderLayout.SOUTH);
 		return root;
 	}
 
@@ -166,107 +339,6 @@ public class MainMenuGUI {
 		return button;
 	}
 
-	private void startBattle() {
-		String name = nameField.getText().trim();
-		if (name.isEmpty()) {
-			name = "Alchemist";
-		}
-
-		inventory = new Inventory();
-		player = new PlayerCharacter(name, "A resourceful traveling alchemist.", 10, 0, 0, 0);
-		enemy = new Slime("Slime", "A sticky, wobbling opponent.", 15, 0, 10, 1);
-		playerName.setText(player.get_name());
-		enemy.set_damage(1);
-		player.set_damage(1);
-
-		inventory.add_item(new Item("Roses", "Offer a lovely helping of thorns.", 10,
-				new HealingEffect("Instant Damage", "damaged", 1, -3)));
-		inventory.add_item(new Item("Daisies", "They have a healing aura to them.", 3,
-				new HealingEffect("Healing", "healed", 2, 3)));
-		inventory.add_item(new Item("Poison Ivy", "It has an anti-healing aura to it.", 1,
-				new HealingEffect("Poison", "poisoned", 5, -1)));
-
-		battleFinished = false;
-		battleLog.setText("The encounter begins. Brew ingredients into a potion and choose a target.\n");
-		cards.show(screens, "battle");
-		updateHealth();
-		updateActions();
-		updateInventoryButton();
-	}
-
-	private void openBrewDialog() {
-		if (battleFinished) {
-			return;
-		}
-
-		Brew brew = new Brew(inventory);
-		JDialog dialog = new JDialog(frame, "Brew a potion", true);
-		dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-		dialog.setLayout(new BorderLayout(12, 12));
-		dialog.getRootPane().setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
-
-		DefaultListModel<String> availableModel = new DefaultListModel<>();
-		DefaultListModel<String> ingredientsModel = new DefaultListModel<>();
-		JList<String> availableList = new JList<>(availableModel);
-		JList<String> ingredientsList = new JList<>(ingredientsModel);
-		availableList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-		ingredientsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-		refreshIngredientLists(availableModel, ingredientsModel, brew);
-		availableList.addListSelectionListener(event -> {
-			if (!event.getValueIsAdjusting() && availableList.getSelectedIndex() >= 0) {
-				int index = availableList.getSelectedIndex();
-				brew.add_ingredient(index);
-				inventory.check_empty(index);
-				refreshIngredientLists(availableModel, ingredientsModel, brew);
-			}
-		});
-		ingredientsList.addListSelectionListener(event -> {
-			if (!event.getValueIsAdjusting() && ingredientsList.getSelectedIndex() >= 0) {
-				brew.remove_ingredient(ingredientsList.getSelectedIndex());
-				refreshIngredientLists(availableModel, ingredientsModel, brew);
-			}
-		});
-
-		JPanel lists = new JPanel(new GridLayout(1, 2, 12, 0));
-		lists.add(listPanel("Click an ingredient to add it", availableList));
-		lists.add(listPanel("Click an ingredient to return it", ingredientsList));
-		dialog.add(lists, BorderLayout.CENTER);
-
-		JPanel controls = new JPanel(new GridLayout(1, 2, 8, 0));
-		JButton throwButton = styledButton("Throw potion");
-		JButton cancelButton = new JButton("Cancel");
-		throwButton.addActionListener(event -> {
-			Object[] targets = {player.get_name(), enemy.get_name()};
-			Object target = JOptionPane.showInputDialog(dialog, "Choose a target:",
-					"Throw potion", JOptionPane.QUESTION_MESSAGE, null, targets, targets[1]);
-			if (target == null) {
-				return;
-			}
-			if (target.equals(player.get_name())) {
-				brew.apply(player);
-			} else {
-				brew.apply(enemy);
-			}
-			appendLog(player.get_name() + " throws a potion at " + target + ".");
-			dialog.dispose();
-			updateInventoryButton();
-			runEnemyTurn();
-		});
-		cancelButton.addActionListener(event -> {
-			for (int i = brew.get_ingredients_size() - 1; i >= 0; i--) {
-				brew.remove_ingredient(i);
-			}
-			dialog.dispose();
-			updateInventoryButton();
-		});
-		controls.add(throwButton);
-		controls.add(cancelButton);
-		dialog.add(controls, BorderLayout.SOUTH);
-		dialog.setSize(620, 340);
-		dialog.setLocationRelativeTo(frame);
-		dialog.setVisible(true);
-	}
-
 	private JPanel listPanel(String title, JList<String> list) {
 		JPanel panel = new JPanel(new BorderLayout(0, 6));
 		panel.add(new JLabel(title), BorderLayout.NORTH);
@@ -274,99 +346,11 @@ public class MainMenuGUI {
 		return panel;
 	}
 
-	private void refreshIngredientLists(DefaultListModel<String> available,
-			DefaultListModel<String> ingredients, Brew brew) {
-		available.clear();
-		ingredients.clear();
-		for (int i = 0; i < inventory.get_size(); i++) {
-			available.addElement(i + ". " + inventory.get_item(i).get_item_info_string());
-		}
-		for (int i = 0; i < brew.get_ingredients_size(); i++) {
-			ingredients.addElement(i + ". " + brew.get_ingredient_name(i));
-		}
-	}
-
-	private void runEnemyTurn() {
-		if (enemy.get_hp() <= 0) {
-			finishBattle(true);
-			return;
-		}
-
-		String effects = enemy.run_effects();
-		if (!effects.isEmpty()) {
-			appendLog("Slime " + effects.trim().replace("\n", ", "));
-		}
-		if (enemy.get_hp() > 0) {
-			player.change_hp(-enemy.get_dmg());
-			appendLog("Slime attacks for " + enemy.get_dmg() + " damage.");
-		}
-
-		if (player.get_hp() <= 0) {
-			finishBattle(false);
-			return;
-		}
-		String playerEffects = player.run_effects();
-		if (!playerEffects.isEmpty()) {
-			appendLog(player.get_name() + " " + playerEffects.trim().replace("\n", ", "));
-		}
-		updateHealth();
-		if (player.get_hp() <= 0) {
-			finishBattle(false);
-		} else if (enemy.get_hp() <= 0) {
-			finishBattle(true);
-		}
-	}
-
-	private void finishBattle(boolean won) {
-		battleFinished = true;
-		appendLog(won ? "Victory! The slime has been defeated." : player.get_name() + " has fallen.");
-		updateHealth();
-		updateActions();
-		leaveButton.setText("Return to title");
-	}
-
-	private void updateHealth() {
-		if (player == null || enemy == null) {
-			return;
-		}
-		setHealth(playerHealth, playerHealthBar, player.get_hp(), player.get_max_hp());
-		setHealth(enemyHealth, enemyHealthBar, enemy.get_hp(), enemy.get_max_hp());
-	}
-
 	private void setHealth(JLabel label, JProgressBar bar, int current, int maximum) {
 		label.setText(current + " / " + maximum + " HP");
 		bar.setMaximum(maximum);
 		bar.setValue(Math.max(0, Math.min(current, maximum)));
 		bar.setString(current + " / " + maximum);
-	}
-
-	private void updateActions() {
-		brewButton.setEnabled(!battleFinished);
-		inventoryButton.setEnabled(!battleFinished);
-		statusButton.setEnabled(!battleFinished);
-	}
-
-	private void updateInventoryButton() {
-		inventoryButton.setText("Inventory (" + inventory.get_size() + ")");
-	}
-
-	private void appendLog(String message) {
-		battleLog.append(message + "\n");
-		battleLog.setCaretPosition(battleLog.getDocument().getLength());
-	}
-
-	private void showInventory() {
-		showTextDialog("Inventory", inventory.print_inventory());
-	}
-
-	private void showStatus() {
-		String status = player.get_name() + "\n" + player.get_desc() + "\n\n"
-				+ player.get_hp() + "/" + player.get_max_hp() + " HP\n\n"
-				+ effectsText(player) + "\n\n"
-				+ enemy.get_name() + "\n" + enemy.get_desc() + "\n\n"
-				+ enemy.get_hp() + "/" + enemy.get_max_hp() + " HP\n\n"
-				+ effectsText(enemy);
-		showTextDialog("Character status", status);
 	}
 
 	private void showTextDialog(String title, String text) {
@@ -377,29 +361,5 @@ public class MainMenuGUI {
 		details.setCaretPosition(0);
 		JOptionPane.showMessageDialog(frame, new JScrollPane(details), title,
 				JOptionPane.INFORMATION_MESSAGE);
-	}
-
-	private String effectsText(characters.Character character) {
-		StringBuilder text = new StringBuilder("Active effects:");
-		if (character.get_effects_size() == 0) {
-			return text.append(" none").toString();
-		}
-		for (int i = 0; i < character.get_effects_size(); i++) {
-			text.append("\n - ").append(character.get_effect(i).get_effect_info());
-		}
-		return text.toString();
-	}
-
-	private void leaveBattle() {
-		if (!battleFinished) {
-			int choice = JOptionPane.showConfirmDialog(frame,
-					"Leave this encounter? Your progress in this battle will be lost.",
-					"Leave battle", JOptionPane.YES_NO_OPTION);
-			if (choice != JOptionPane.YES_OPTION) {
-				return;
-			}
-		}
-		leaveButton.setText("Leave battle");
-		cards.show(screens, "title");
 	}
 }

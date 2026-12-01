@@ -164,6 +164,28 @@ public class Battle {
 	}
 
 	/**
+	 * Awards the player with XP and items from dead enemies.
+	 * 
+	 * @return string of winnings
+	 */
+	public String earn_winnings() {
+		String winnings = "";
+		for (int i = 0; i < enemies.size(); i++) {
+			if (enemies.get(i).get_hp() <= 0) {
+				winnings += "From " + enemies.get(i).get_name() + "\n";
+				data.add_xp(enemies.get(i).get_xp());
+				winnings += " you gained " + enemies.get(i).get_xp() + " xp!\n";
+				for (int j = 0; j < enemies.get(i).get_drops_size(); j++) {
+					winnings += "+ " + enemies.get(i).get_drop(j).get_name() + "!\n";
+					data.get_inventory().add_item(enemies.get(i).get_drop(j));
+				}
+			}
+			winnings += "\n";
+		}
+		return winnings;
+	}
+
+	/**
 	 * Returns true if all enemies are dead.
 	 * @return boolean
 	 */

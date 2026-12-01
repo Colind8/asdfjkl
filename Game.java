@@ -34,8 +34,7 @@ public class Game {
 
 		SwingMenu menu = new SwingMenu();
 		battle = new Battle(player, menu);
-		Enemy enemy = new Slime("Slime", "A sticky, wobbling opponent.", 15, 0, 10, 1);
-		enemy.set_damage(1);
+		Enemy enemy = new Slime("Slime", "It's sticky.", 15, 0, 10, 1);
 		battle.add_enemy(enemy);
 
 		gui.showBattle(player.get_name());

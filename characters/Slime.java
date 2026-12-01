@@ -16,6 +16,7 @@ public class Slime extends Enemy {
 	 */
 	public Slime(String name, String desc, int _a, int _b, int xp, int lv) {
 		super(name, desc, _a, _b, xp, lv);
+		set_damage(1);
 	}
 
 	/**	(non-Javadoc)
@@ -23,7 +24,7 @@ public class Slime extends Enemy {
 	 * @see characters.Enemy#attack(characters.Character)
 	 */
 	public void attack(Character character) {
-		character.change_hp(-get_dmg());
+		character.take_damage(get_dmg());
 		System.out.println(character.get_name() + " slimed for " + get_dmg() + " damage!");
 	}
 }

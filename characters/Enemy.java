@@ -30,6 +30,14 @@ public abstract class Enemy extends Character {
 		drops.add(item);
 	}
 
+	public int get_drops_size() {
+		return drops.size();
+	}
+
+	public Item get_drop(int index) {
+		return drops.get(index);
+	}
+
 	/**
 	 * To be implemented: the unique attack
 	 * @param character character to apply attack to

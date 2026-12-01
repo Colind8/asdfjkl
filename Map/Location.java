@@ -22,7 +22,6 @@ public class Location {
 	 */
 	public void add_connection(Location location) {
 		connecting_worlds.add(location);
-		location.add_connection(this);
 	}
 
 	/**
@@ -55,5 +54,34 @@ public class Location {
 	 */
 	public String get_desc() {
 		return desc;
+	}
+
+	public int get_total_connections() {
+		return connecting_worlds.size();
+	}
+
+	public Location get_connection(int index) {
+		return connecting_worlds.get(index);
+	}
+
+	/**
+	 * Return a random item from the scavengable items list. If there are no items, return null.
+	 * @return Item
+	 */
+	public Item scavenge() {
+		if (scavengable_items.size() > 0) {
+			int index = (int)(Math.random() * scavengable_items.size());
+			return scavengable_items.get(index);
+		} else {
+			return null;
+		}
+	}
+
+	public void initiate_fight() {
+		if (findable_enemies.size() > 0) {
+			int index = (int)(Math.random() * findable_enemies.size());
+			Enemy enemy = findable_enemies.get(index);
+			// initiate battle with enemy
+		}
 	}
 }

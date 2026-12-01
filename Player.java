@@ -1,3 +1,4 @@
+import Map.*;
 
 /**
  * 
@@ -6,6 +7,7 @@
 public class Player {
 	private int xp;
 	private int lv;
+	private Location current_location;
 	private String name;
 	Inventory inventory = new Inventory();
 
@@ -73,5 +75,17 @@ public class Player {
 	 */
 	public Inventory get_inventory() {
 		return inventory;
+	}
+
+	public void add_xp(int amount) {
+		xp += amount;
+		if (xp >= get_max_xp()) {
+			xp -= get_max_xp();
+			lv++;
+		}
+	}
+
+	public void set_location(Location location) {
+		current_location = location;
 	}
 }

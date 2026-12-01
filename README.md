@@ -8,19 +8,12 @@ This is a turn-based adventure game where you brew potions to defeat enemies.
 ## Setup
 Requires Java 25. Entry-point class is `Game.java`.
 
-To play, run `java Game.java`. After entering a name, explore locations by scavenging
-for ingredients, starting random encounters, and traveling to connected locations.
-Winning a battle awards experience and shows the winnings before returning to the
-location overview.
+To play, run `java Game.java`.
 
 ## How to play
-You need to defeat the enemy by brewing a potion. Potions are created with ingredients in your inventory. Each ingredient has a unique effect that can apply to the potion.
+After entering your name, you are free to explore a vast open world (of two entire locations). At each location you can: scavenge for resources, inititate a fight with another enemy, or travel to a different location.
 
-When you create a potion, you can throw it at either yourself or your enemies.
-
-The effect of the potion will activate when their turn starts. (for now potions just change HP).
-
-Use check to view you or your enemy's health, description, and applied effects.
+When you're in a fight, you must use your scavenged resources to brew potions. Each item added to the potion will add a different effect. Once your potion is complete, you can throw it at the enemy or yourself.
 
 ## Completed features
 - Battle system

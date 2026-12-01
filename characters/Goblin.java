@@ -19,6 +19,13 @@ public class Goblin extends Enemy {
 		set_damage(5);
 	}
 
+	@Override
+	public Goblin copy_for_encounter() {
+		Goblin copy = new Goblin(get_name(), get_desc(), get_max_hp(), get_max_df(), get_xp(), get_lv());
+		copy_drops_to(copy);
+		return copy;
+	}
+
 	/**	(non-Javadoc)
 	 * Apply attack
 	 * @see characters.Enemy#attack(characters.Character)

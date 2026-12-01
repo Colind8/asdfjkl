@@ -35,6 +35,12 @@ public abstract class Effect {
 	public abstract String get_effect_info();
 
 	/**
+	 * Creates an independent copy of this effect.
+	 * @return copied effect
+	 */
+	public abstract Effect copy();
+
+	/**
 	 * The name of the effect.
 	 * @return name
 	 */

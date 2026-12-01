@@ -71,17 +71,21 @@ public class Location {
 	public Item scavenge() {
 		if (scavengable_items.size() > 0) {
 			int index = (int)(Math.random() * scavengable_items.size());
-			return scavengable_items.get(index);
+			return scavengable_items.get(index).copy();
 		} else {
 			return null;
 		}
 	}
 
-	public void initiate_fight() {
+	/**
+	 * Returns a fresh random enemy for an encounter, or null when none are available.
+	 * @return enemy selected for the encounter
+	 */
+	public Enemy initiate_fight() {
 		if (findable_enemies.size() > 0) {
 			int index = (int)(Math.random() * findable_enemies.size());
-			Enemy enemy = findable_enemies.get(index);
-			// initiate battle with enemy
+			return findable_enemies.get(index).copy_for_encounter();
 		}
+		return null;
 	}
 }

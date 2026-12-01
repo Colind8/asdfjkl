@@ -26,7 +26,7 @@ public class Item {
 		this.amount = amount;
 		this.effect = effect;
 		flat_increase = 0;
-		type = -1;
+		this.type = type;
 	}
 
 	/**
@@ -91,6 +91,17 @@ public class Item {
 	 */
 	public int get_type() {
 		return type;
+	}
+
+	/**
+	 * Creates an independent copy of this item.
+	 * @return copied item
+	 */
+	public Item copy() {
+		if (effect != null) {
+			return new Item(name, desc, amount, type, effect.copy());
+		}
+		return new Item(name, desc, amount, type, flat_increase);
 	}
 
 	/**

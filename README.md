@@ -8,9 +8,10 @@ This is a turn-based adventure game where you brew potions to defeat enemies.
 ## Setup
 Requires Java 25. Entry-point class is `Game.java`.
 
-To play, run `java Game.java`. The Swing window opens with a name prompt and a
-turn-based slime encounter. Brew potions from your ingredients, inspect character
-status and inventory, and use the title screen to start another encounter.
+To play, run `java Game.java`. After entering a name, explore locations by scavenging
+for ingredients, starting random encounters, and traveling to connected locations.
+Winning a battle awards experience and shows the winnings before returning to the
+location overview.
 
 ## How to play
 You need to defeat the enemy by brewing a potion. Potions are created with ingredients in your inventory. Each ingredient has a unique effect that can apply to the potion.

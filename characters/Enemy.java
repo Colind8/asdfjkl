@@ -38,6 +38,18 @@ public abstract class Enemy extends Character {
 		return drops.get(index);
 	}
 
+	protected void copy_drops_to(Enemy copy) {
+		for (Item drop : drops) {
+			copy.add_drop(drop.copy());
+		}
+	}
+
+	/**
+	 * Creates a fresh copy for a new encounter.
+	 * @return enemy with its starting stats
+	 */
+	public abstract Enemy copy_for_encounter();
+
 	/**
 	 * To be implemented: the unique attack
 	 * @param character character to apply attack to

@@ -39,5 +39,8 @@ public class HealingEffect extends Effect {
 		return get_desc() + " for " + hp_per_turn + "hp";
 	}
 
-	
+	@Override
+	public HealingEffect copy() {
+		return new HealingEffect(get_name(), get_desc(), get_turn_length(), hp_per_turn);
+	}
 }

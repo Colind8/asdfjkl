@@ -1,7 +1,9 @@
 import characters.Enemy;
-import characters.Slime;
 import effects.HealingEffect;
 import items.Item;
+import Map.Greenly;
+import Map.Location;
+import Map.Snowland;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JFrame;
@@ -27,18 +29,66 @@ public class Game {
 		frame.setVisible(true);
 	}
 
-	private void startBattle(String playerName) {
+	private void startGame(String playerName) {
 		String name = playerName.isEmpty() ? "Alchemist" : playerName;
 		player = new Player(name);
 		addStartingItems(player.get_inventory());
 
-		SwingMenu menu = new SwingMenu();
-		battle = new Battle(player, menu);
-		Enemy enemy = new Slime("Slime", "It's sticky.", 15, 0, 10, 1);
-		battle.add_enemy(enemy);
+		Location greenly = new Greenly();
+		Location snowland = new Snowland();
+		greenly.add_connection(snowland);
+		snowland.add_connection(greenly);
+		player.set_location(greenly);
 
+		showLocationOverview();
+	}
+
+	private void showLocationOverview() {
+		Location location = player.get_location();
+		gui.showLocationOverview(location.get_name(), location.get_desc());
+	}
+
+	private void scavenge() {
+		Location location = player.get_location();
+		Item item = location.scavenge();
+		if (item == null) {
+			gui.showMessage("Scavenge", "You found nothing here.");
+			return;
+		}
+		player.get_inventory().add_item(item);
+		gui.showMessage("Scavenged", "You found " + item.get_item_info_string() + ".");
+	}
+
+	private void travel() {
+		Location location = player.get_location();
+		List<String> destinations = new ArrayList<>();
+		for (int i = 0; i < location.get_total_connections(); i++) {
+			destinations.add(location.get_connection(i).get_name());
+		}
+		if (destinations.isEmpty()) {
+			gui.showMessage("Travel", "There are no connected locations to travel to.");
+			return;
+		}
+		int destinationIndex = gui.chooseTravelDestination(destinations);
+		if (destinationIndex >= 0 && destinationIndex < location.get_total_connections()) {
+			player.set_location(location.get_connection(destinationIndex));
+			showLocationOverview();
+		}
+	}
+
+	private void startEncounter() {
+		Location location = player.get_location();
+		Enemy enemy = location.initiate_fight();
+		if (enemy == null) {
+			gui.showMessage("Fight", "There are no enemies in this location.");
+			return;
+		}
+
+		battle = new Battle(player, new SwingMenu());
+		battle.add_enemy(enemy);
 		gui.showBattle(player.get_name());
-		gui.appendBattleLog("The encounter begins. Brew ingredients into a potion and choose a target.");
+		gui.appendBattleLog("A wild " + enemy.get_name()
+				+ " appears. Brew ingredients into a potion and choose a target.");
 		refreshBattleView();
 		battle.start_battle();
 	}
@@ -106,8 +156,13 @@ public class Game {
 	private void leaveBattle() {
 		activeBrew = null;
 		battle = null;
-		player = null;
-		gui.showTitle();
+		showLocationOverview();
+	}
+
+	private void returnToLocation() {
+		activeBrew = null;
+		battle = null;
+		showLocationOverview();
 	}
 
 	private void updateBrewDialog() {
@@ -146,8 +201,28 @@ public class Game {
 
 	private class GuiActions implements MainMenuGUI.Actions {
 		@Override
-		public void startBattle(String playerName) {
-			Game.this.startBattle(playerName);
+		public void startGame(String playerName) {
+			Game.this.startGame(playerName);
+		}
+
+		@Override
+		public void scavenge() {
+			Game.this.scavenge();
+		}
+
+		@Override
+		public void startEncounter() {
+			Game.this.startEncounter();
+		}
+
+		@Override
+		public void travel() {
+			Game.this.travel();
+		}
+
+		@Override
+		public void battleComplete() {
+			Game.this.returnToLocation();
 		}
 
 		@Override
@@ -240,7 +315,8 @@ public class Game {
 		@Override
 		public void battle_over_playerwins(String name) {
 			refreshBattleView();
-			gui.showBattleResult("Battle complete! " + name + " wins!");
+			String winnings = battle.earn_winnings();
+			gui.showBattleResult("Battle complete! " + name + " wins!\n\nWinnings:\n" + winnings);
 		}
 
 		@Override

@@ -29,7 +29,8 @@ public class Brew {
 		if (inventory.get_item(index).get_amount() > 0) {
 			Item inv = inventory.get_item(index);
 			if (inv.get_type() == -1) {
-				ingredients.add(new Item(inv.get_name(), inv.get_desc(), 1, -1, inv.get_effect()));
+				ingredients.add(new Item(inv.get_name(), inv.get_desc(), 1, -1,
+						inv.get_effect().copy()));
 			} else {
 				ingredients.add(new Item(inv.get_name(), inv.get_desc(), 1, inv.get_type(), inv.get_flat_increase()));
 			}

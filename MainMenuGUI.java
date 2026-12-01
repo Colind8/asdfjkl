@@ -23,7 +23,11 @@ import javax.swing.SwingConstants;
 
 public class MainMenuGUI {
 	public interface Actions {
-		void startBattle(String playerName);
+		void startGame(String playerName);
+		void scavenge();
+		void startEncounter();
+		void travel();
+		void battleComplete();
 		void brewPotion();
 		void showInventory();
 		void showStatus();
@@ -43,6 +47,9 @@ public class MainMenuGUI {
 	private final CardLayout cards = new CardLayout();
 	private final JPanel screens = new JPanel(cards);
 	private final JTextField nameField = new JTextField("Alchemist", 18);
+	private final JLabel locationName = new JLabel("", SwingConstants.CENTER);
+	private final JTextArea locationDescription = new JTextArea();
+	private final JLabel battleHeading = new JLabel("", SwingConstants.CENTER);
 	private final JLabel playerName = new JLabel();
 	private final JLabel playerHealth = new JLabel();
 	private final JLabel enemyName = new JLabel("Slime");
@@ -56,6 +63,7 @@ public class MainMenuGUI {
 	private final JButton leaveButton = new JButton("Leave battle");
 
 	private Actions actions;
+	private boolean battleComplete;
 	private JDialog brewDialog;
 	private DefaultListModel<String> inventoryModel;
 	private DefaultListModel<String> brewModel;
@@ -69,6 +77,7 @@ public class MainMenuGUI {
 		frame.setLocationRelativeTo(null);
 
 		screens.add(createTitleScreen(), "title");
+		screens.add(createLocationScreen(), "location");
 		screens.add(createBattleScreen(), "battle");
 		frame.setContentPane(screens);
 		showTitle();
@@ -82,11 +91,28 @@ public class MainMenuGUI {
 		cards.show(screens, "title");
 	}
 
+	public void showLocationOverview(String name, String description) {
+		locationName.setText(name);
+		locationDescription.setText(description);
+		cards.show(screens, "location");
+	}
+
+	public int chooseTravelDestination(List<String> destinations) {
+		return JOptionPane.showOptionDialog(frame, "Choose a destination:", "Travel",
+				JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null,
+				destinations.toArray(), destinations.isEmpty() ? null : destinations.get(0));
+	}
+
+	public void showMessage(String title, String message) {
+		JOptionPane.showMessageDialog(frame, message, title, JOptionPane.INFORMATION_MESSAGE);
+	}
+
 	public String getEnteredPlayerName() {
 		return nameField.getText().trim();
 	}
 
 	public void showBattle(String player) {
+		battleComplete = false;
 		playerName.setText(player);
 		battleLog.setText("");
 		leaveButton.setText("Leave battle");
@@ -97,6 +123,7 @@ public class MainMenuGUI {
 			String enemy, int enemyHp, int enemyMaxHp) {
 		playerName.setText(player);
 		enemyName.setText(enemy);
+		battleHeading.setText("Encounter: " + enemy);
 		setHealth(playerHealth, playerHealthBar, playerHp, playerMaxHp);
 		setHealth(enemyHealth, enemyHealthBar, enemyHp, enemyMaxHp);
 	}
@@ -120,7 +147,10 @@ public class MainMenuGUI {
 	public void showBattleResult(String message) {
 		appendBattleLog(message);
 		setBattleActionsEnabled(false);
-		leaveButton.setText("Return to title");
+		battleComplete = true;
+		leaveButton.setText("Return to location");
+		JOptionPane.showMessageDialog(frame, message, "Battle complete",
+				JOptionPane.INFORMATION_MESSAGE);
 	}
 
 	public void showInventory(String contents) {
@@ -231,7 +261,7 @@ public class MainMenuGUI {
 		JButton playButton = styledButton("Begin adventure");
 		playButton.addActionListener(event -> {
 			if (actions != null) {
-				actions.startBattle(getEnteredPlayerName());
+				actions.startGame(getEnteredPlayerName());
 			}
 		});
 
@@ -243,15 +273,59 @@ public class MainMenuGUI {
 		return root;
 	}
 
+	private JPanel createLocationScreen() {
+		JPanel root = new JPanel(new BorderLayout(18, 18));
+		root.setBackground(BACKGROUND);
+		root.setBorder(BorderFactory.createEmptyBorder(42, 48, 42, 48));
+
+		locationName.setForeground(ACCENT);
+		locationName.setFont(new Font(Font.SERIF, Font.BOLD, 30));
+		root.add(locationName, BorderLayout.NORTH);
+
+		locationDescription.setEditable(false);
+		locationDescription.setLineWrap(true);
+		locationDescription.setWrapStyleWord(true);
+		locationDescription.setOpaque(false);
+		locationDescription.setForeground(TEXT);
+		locationDescription.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 18));
+		locationDescription.setBorder(BorderFactory.createEmptyBorder(18, 24, 18, 24));
+		root.add(locationDescription, BorderLayout.CENTER);
+
+		JPanel actionsPanel = new JPanel(new GridLayout(1, 3, 14, 0));
+		actionsPanel.setOpaque(false);
+		JButton scavengeButton = styledButton("Scavenge");
+		JButton fightButton = styledButton("Fight");
+		JButton travelButton = styledButton("Travel");
+		scavengeButton.addActionListener(event -> {
+			if (actions != null) {
+				actions.scavenge();
+			}
+		});
+		fightButton.addActionListener(event -> {
+			if (actions != null) {
+				actions.startEncounter();
+			}
+		});
+		travelButton.addActionListener(event -> {
+			if (actions != null) {
+				actions.travel();
+			}
+		});
+		actionsPanel.add(scavengeButton);
+		actionsPanel.add(fightButton);
+		actionsPanel.add(travelButton);
+		root.add(actionsPanel, BorderLayout.SOUTH);
+		return root;
+	}
+
 	private JPanel createBattleScreen() {
 		JPanel root = new JPanel(new BorderLayout(18, 18));
 		root.setBackground(BACKGROUND);
 		root.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
 
-		JLabel heading = new JLabel("A wild slime appears", SwingConstants.CENTER);
-		heading.setForeground(ACCENT);
-		heading.setFont(new Font(Font.SERIF, Font.BOLD, 26));
-		root.add(heading, BorderLayout.NORTH);
+		battleHeading.setForeground(ACCENT);
+		battleHeading.setFont(new Font(Font.SERIF, Font.BOLD, 26));
+		root.add(battleHeading, BorderLayout.NORTH);
 
 		JPanel combatants = new JPanel(new GridLayout(1, 2, 18, 0));
 		combatants.setOpaque(false);
@@ -294,6 +368,10 @@ public class MainMenuGUI {
 		});
 		leaveButton.addActionListener(event -> {
 			if (actions == null) {
+				return;
+			}
+			if (battleComplete) {
+				actions.battleComplete();
 				return;
 			}
 			if (JOptionPane.showConfirmDialog(frame,

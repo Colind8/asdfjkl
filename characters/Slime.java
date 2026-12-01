@@ -19,6 +19,13 @@ public class Slime extends Enemy {
 		set_damage(1);
 	}
 
+	@Override
+	public Slime copy_for_encounter() {
+		Slime copy = new Slime(get_name(), get_desc(), get_max_hp(), get_max_df(), get_xp(), get_lv());
+		copy_drops_to(copy);
+		return copy;
+	}
+
 	/**	(non-Javadoc)
 	 * Apply attack
 	 * @see characters.Enemy#attack(characters.Character)

@@ -88,4 +88,8 @@ public class Player {
 	public void set_location(Location location) {
 		current_location = location;
 	}
+
+	public Location get_location() {
+		return current_location;
+	}
 }

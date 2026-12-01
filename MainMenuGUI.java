@@ -21,7 +21,13 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 
+/**
+ * The main GUI class that handles all swing components and interactions.
+ */
 public class MainMenuGUI {
+	/**
+	 * Interface for actions that the GUI can trigger. Implemented by the Game class.
+	 */
 	public interface Actions {
 		void startGame(String playerName);
 		void scavenge();
@@ -68,6 +74,10 @@ public class MainMenuGUI {
 	private DefaultListModel<String> inventoryModel;
 	private DefaultListModel<String> brewModel;
 
+	/**
+	 * Constructor for the frame and all of its screens.
+	 * @param frame
+	 */
 	public MainMenuGUI(JFrame frame) {
 		this.frame = frame;
 		frame.setTitle("The Alchemist");
@@ -83,34 +93,64 @@ public class MainMenuGUI {
 		showTitle();
 	}
 
+	/**
+	 * Set the actions of the GUI
+	 * @param actions
+	 */
 	public void setActions(Actions actions) {
 		this.actions = actions;
 	}
 
+	/**
+	 * Display the title screen
+	 */
 	public void showTitle() {
 		cards.show(screens, "title");
 	}
 
+	/**
+	 * Displays the Location Overview
+	 * @param name location name
+	 * @param description location description
+	 */
 	public void showLocationOverview(String name, String description) {
 		locationName.setText(name);
 		locationDescription.setText(description);
 		cards.show(screens, "location");
 	}
 
+	/**
+	 * Constructs the menu for travelling to a different location
+	 * @param destinations list of locations that can be travelled to
+	 * @return Option Dialog
+	 */
 	public int chooseTravelDestination(List<String> destinations) {
 		return JOptionPane.showOptionDialog(frame, "Choose a destination:", "Travel",
 				JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null,
 				destinations.toArray(), destinations.isEmpty() ? null : destinations.get(0));
 	}
 
+	/**
+	 * Displays a message window
+	 * @param title
+	 * @param message
+	 */
 	public void showMessage(String title, String message) {
 		JOptionPane.showMessageDialog(frame, message, title, JOptionPane.INFORMATION_MESSAGE);
 	}
 
+	/**
+	 * Returns the name entered in the Player Name text field
+	 * @return name
+	 */
 	public String getEnteredPlayerName() {
 		return nameField.getText().trim();
 	}
 
+	/**
+	 * Display the Battle View
+	 * @param player player name
+	 */
 	public void showBattle(String player) {
 		battleComplete = false;
 		playerName.setText(player);
@@ -119,8 +159,16 @@ public class MainMenuGUI {
 		cards.show(screens, "battle");
 	}
 
-	public void updateCombatants(String player, int playerHp, int playerMaxHp,
-			String enemy, int enemyHp, int enemyMaxHp) {
+	/**
+	 * Refreshes Battle View components for the player and enemy
+	 * @param player player name
+	 * @param playerHp player health
+	 * @param playerMaxHp player max health
+	 * @param enemy enemy name
+	 * @param enemyHp enemy health
+	 * @param enemyMaxHp enemy max health
+	 */
+	public void updateCombatants(String player, int playerHp, int playerMaxHp,String enemy, int enemyHp, int enemyMaxHp) {
 		playerName.setText(player);
 		enemyName.setText(enemy);
 		battleHeading.setText("Encounter: " + enemy);
@@ -128,6 +176,10 @@ public class MainMenuGUI {
 		setHealth(enemyHealth, enemyHealthBar, enemyHp, enemyMaxHp);
 	}
 
+	/**
+	 * Adds text to the battle log
+	 * @param message the text to add
+	 */
 	public void appendBattleLog(String message) {
 		if (!message.isEmpty()) {
 			battleLog.append(message);
@@ -138,31 +190,52 @@ public class MainMenuGUI {
 		}
 	}
 
+	/**
+	 * Enables / Disables the buttons on the Battle View.
+	 * @param enabled true = enabled
+	 */
 	public void setBattleActionsEnabled(boolean enabled) {
 		brewButton.setEnabled(enabled);
 		inventoryButton.setEnabled(enabled);
 		statusButton.setEnabled(enabled);
 	}
 
+	/**
+	 * Displays results for a completed battle and changes the battle view to reflect that.
+	 * @param message victory message to add to battle log
+	 */
 	public void showBattleResult(String message) {
 		appendBattleLog(message);
 		setBattleActionsEnabled(false);
 		battleComplete = true;
 		leaveButton.setText("Return to location");
-		JOptionPane.showMessageDialog(frame, message, "Battle complete",
-				JOptionPane.INFORMATION_MESSAGE);
+		JOptionPane.showMessageDialog(frame, message, "Battle complete", JOptionPane.INFORMATION_MESSAGE);
 	}
 
+	/**
+	 * Display a dialog of the inventory
+	 * @param contents inventory string
+	 */
 	public void showInventory(String contents) {
 		showTextDialog("Inventory", contents);
 	}
 
+	/**
+	 * Display the character statuses message in a new window
+	 * @param status status string
+	 */
 	public void showStatus(String status) {
 		showTextDialog("Character status", status);
 	}
 
-	public void showBrewDialog(String player, String enemy,
-			List<String> inventoryItems, List<String> brewIngredients) {
+	/**
+	 * Display the brew creation screen
+	 * @param player player name
+	 * @param enemy enemy name
+	 * @param inventoryItems string list of inventory items
+	 * @param brewIngredients string list of ingredients
+	 */
+	public void showBrewDialog(String player, String enemy,List<String> inventoryItems, List<String> brewIngredients) {
 		brewDialog = new JDialog(frame, "Brew a potion", true);
 		brewDialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
 		brewDialog.setLayout(new BorderLayout(12, 12));
@@ -218,6 +291,11 @@ public class MainMenuGUI {
 		brewDialog.setVisible(true);
 	}
 
+	/**
+	 * Refreshes the inventory and ingredients lists in the brew creation screen
+	 * @param inventoryItems string list of inventory items
+	 * @param brewIngredients string list of ingredients
+	 */
 	public void updateBrewLists(List<String> inventoryItems, List<String> brewIngredients) {
 		if (inventoryModel == null || brewModel == null) {
 			return;
@@ -232,6 +310,9 @@ public class MainMenuGUI {
 		}
 	}
 
+	/**
+	 * Destroy and close the brew creation screen
+	 */
 	public void closeBrewDialog() {
 		if (brewDialog != null) {
 			brewDialog.dispose();
@@ -241,6 +322,10 @@ public class MainMenuGUI {
 		}
 	}
 
+	/**
+	 * Construct the title screen
+	 * @return Panel
+	 */
 	private JPanel createTitleScreen() {
 		JPanel root = new JPanel(new BorderLayout());
 		root.setBackground(BACKGROUND);
@@ -273,6 +358,10 @@ public class MainMenuGUI {
 		return root;
 	}
 
+	/**
+	 * Construct the location overview
+	 * @return Panel
+	 */
 	private JPanel createLocationScreen() {
 		JPanel root = new JPanel(new BorderLayout(18, 18));
 		root.setBackground(BACKGROUND);
@@ -318,6 +407,10 @@ public class MainMenuGUI {
 		return root;
 	}
 
+	/**
+	 * Construct the Battle View
+	 * @return Panel
+	 */
 	private JPanel createBattleScreen() {
 		JPanel root = new JPanel(new BorderLayout(18, 18));
 		root.setBackground(BACKGROUND);
@@ -388,6 +481,9 @@ public class MainMenuGUI {
 		return root;
 	}
 
+	/**
+	 * Construct the Combatant Panel
+	 */
 	private JPanel createCombatantPanel(JLabel title, JLabel health, JProgressBar bar) {
 		JPanel panel = new JPanel(new GridLayout(0, 1, 0, 10));
 		panel.setBackground(PANEL);
@@ -407,6 +503,11 @@ public class MainMenuGUI {
 		return panel;
 	}
 
+	/**
+	 * Construct a styled button
+	 * @param text the text to display in the button
+	 * @return Button
+	 */
 	private JButton styledButton(String text) {
 		JButton button = new JButton(text);
 		button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
@@ -417,6 +518,12 @@ public class MainMenuGUI {
 		return button;
 	}
 
+	/**
+	 * Construct a list panel
+	 * @param title Label of the pannel
+	 * @param list List of strings
+	 * @return List Panel
+	 */
 	private JPanel listPanel(String title, JList<String> list) {
 		JPanel panel = new JPanel(new BorderLayout(0, 6));
 		panel.add(new JLabel(title), BorderLayout.NORTH);
@@ -424,6 +531,13 @@ public class MainMenuGUI {
 		return panel;
 	}
 
+	/**
+	 * Set health display
+	 * @param label health label
+	 * @param bar health bar
+	 * @param current current health amount
+	 * @param maximum maximum health amount
+	 */
 	private void setHealth(JLabel label, JProgressBar bar, int current, int maximum) {
 		label.setText(current + " / " + maximum + " HP");
 		bar.setMaximum(maximum);
@@ -431,13 +545,17 @@ public class MainMenuGUI {
 		bar.setString(current + " / " + maximum);
 	}
 
+	/**
+	 * Construct Text Dialog
+	 * @param title title of the window
+	 * @param text text within the window
+	 */
 	private void showTextDialog(String title, String text) {
 		JTextArea details = new JTextArea(text, 12, 34);
 		details.setEditable(false);
 		details.setLineWrap(true);
 		details.setWrapStyleWord(true);
 		details.setCaretPosition(0);
-		JOptionPane.showMessageDialog(frame, new JScrollPane(details), title,
-				JOptionPane.INFORMATION_MESSAGE);
+		JOptionPane.showMessageDialog(frame, new JScrollPane(details), title,JOptionPane.INFORMATION_MESSAGE);
 	}
 }

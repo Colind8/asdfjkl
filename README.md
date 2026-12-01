@@ -28,13 +28,7 @@ Use check to view you or your enemy's health, description, and applied effects.
 - Potion brewing
 - Enemy implementation
 - Status effects
+- explorable world
 
-## Known limitations
-Game not throughly tested, mostly end conditions.
-
-## Planned features
-- Explorable world (on a linear path)
-- Shop system
-- Finding ingredients in the wild
-- Upgrades
-- Limits for potion brewing
+# AI Disclosure
+This project is partially AI generated under the supervision of a human. Most AI work was used for creating the GUI while all the backend systems remain human-made.

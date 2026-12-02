@@ -27,7 +27,6 @@ public class HealingEffect extends Effect {
 	@Override
 	public void activate_effect(Character character) {
 		character.change_hp(hp_per_turn);
-		change_length(-1);
 	}
 
 	/**

@@ -195,6 +195,9 @@ public class Battle {
 			}
 			winnings += "\n";
 		}
+		if (data.get_xp() >= data.get_max_xp()) {
+			winnings += data.level_up();
+		}
 		return winnings;
 	}
 
@@ -251,9 +254,8 @@ public class Battle {
 	public String get_player_status() {
 		String str = "";
 		str += player.get_name() + "\n";
-		str += player.get_desc() + "\n\n";
-		str += player.get_dmg() + " damage\n";
-		str += player.get_hp() + "/" + player.get_max_hp() + " hp\n\n";
+		str += player.get_desc() + "\n";
+		str += player.get_hp() + "/" + player.get_max_hp() + " hp\n";
 		str += "Current effects: \n";
 		for (int i = 0; i < player.get_effects_size(); i++) {
 			str += player.get_effect(i).get_effect_info() + "\n";

@@ -1,6 +1,8 @@
 import characters.Enemy;
 import items.Item;
 import Map.Greenly;
+import Map.JamesTown;
+import Map.JamesTownFountain;
 import Map.Location;
 import Map.Snowland;
 import java.util.ArrayList;
@@ -46,7 +48,13 @@ public class Game {
 
 		Location greenly = new Greenly();
 		Location snowland = new Snowland();
+		Location jamestown = new JamesTown();
+		Location jamestownfountain = new JamesTownFountain();
 		greenly.add_connection(snowland);
+		greenly.add_connection(jamestown);
+		jamestown.add_connection(greenly);
+		jamestown.add_connection(jamestownfountain);
+		jamestownfountain.add_connection(jamestown);
 		snowland.add_connection(greenly);
 		player.set_location(greenly);
 

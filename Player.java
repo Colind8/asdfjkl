@@ -77,18 +77,49 @@ public class Player {
 		return inventory;
 	}
 
+	/**
+	 * Adds the amount of xp to the player's xp
+	 * @param amount of xp to add
+	 */
 	public void add_xp(int amount) {
 		xp += amount;
-		if (xp >= get_max_xp()) {
+	}
+
+	/**
+	 * Convert xp to levels if the amount suffices.
+	 * @return Level Up reward string
+	 */
+	public String level_up() {
+		int old_level = lv;
+		int old_hp = get_max_hp();
+		int old_df = get_df();
+		String str = "";
+		while (xp >= get_max_xp()) {
 			xp -= get_max_xp();
 			lv++;
 		}
+		if (lv - old_level == 1) {
+			str += "Leveled up!";
+		} else {
+			str += "Leveled up " + (lv - old_level) + " times!";
+		}
+		str += "\n\n hp: " + old_hp + " -> " + get_max_hp();
+		str += "\n df: " + old_df + " -> " + get_df();
+		return str;
 	}
 
+	/**
+	 * Changes the current location
+	 * @param location
+	 */
 	public void set_location(Location location) {
 		current_location = location;
 	}
 
+	/**
+	 * Returns the current location
+	 * @return location
+	 */
 	public Location get_location() {
 		return current_location;
 	}

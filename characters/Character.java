@@ -146,6 +146,7 @@ public class Character {
 		String str = "";
 		for (int i = 0; i < get_effects_size(); i++) {
 			str += get_effect(i).get_name();
+			str += " (" + get_effect(i).get_turn_length() + ")";
 			if (i != get_effects_size() - 1) {
 				str += ", ";
 			}
@@ -206,7 +207,6 @@ public class Character {
 	 */
 	public void take_damage(int amount) {
 		double a = amount * (1 - (df * 0.01));
-		System.out.println("taking damage");
 		change_hp((int) Math.round(a) * (-1));
 	}
 
@@ -250,6 +250,7 @@ public class Character {
 			str += effects.get(i).get_effect_info() + "\n";
 		}
 		for (int i = 0; i < effects.size(); i++) {
+			effects.get(i).change_length(-1);
 			if (effects.get(i).get_turn_length() <= 0) {
 				effects.remove(i);
 				i = 0;

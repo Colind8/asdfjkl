@@ -128,7 +128,7 @@ public class Battle {
 			if (dex_roll <= enemy.get_dex()) { // attack hits
 				player.take_damage(enemy.get_dmg());
 				menu.battle_enemy_attack(enemy.get_name(), enemy.get_dmg());
-				if ((Math.random() * 20) > 15) {
+				if ((Math.random() * 100) + 1 <= enemy.get_special_chance()) {
 					menu.battle_enemy_special(enemy.attack(player));
 				}
 			} else { // attack misses

@@ -8,6 +8,7 @@ import items.Item;
  */
 public abstract class Enemy extends Character {
 	private ArrayList<Item> drops = new ArrayList<Item>();
+	private int special_chance;
 
 	/**
 	 * Creates the enemy
@@ -20,6 +21,7 @@ public abstract class Enemy extends Character {
 	 */
 	public Enemy(String name, String desc, int _a, int _b, int xp, int lv) {
 		super(name, desc, _a, _b, xp, lv);
+		set_special_chance(0);
 	}
 
 	/**
@@ -64,9 +66,25 @@ public abstract class Enemy extends Character {
 	public abstract Enemy copy_for_encounter();
 
 	/**
-	 * To be implemented: the unique attack
+	 * Special attack that's performed if the special chance is rolled
 	 * @param character character to apply attack to
 	 * @return Special Attack message
 	 */
 	public abstract String attack(Character character);
+
+	/**
+	 * set chance out of 100 for special attack to land.
+	 * @param chance out of 100
+	 */
+	public void set_special_chance(int chance) {
+		special_chance = chance;
+	}
+
+	/**
+	 * Return the special chance out of 100 for a special attack to land.
+	 * @return int
+	 */
+	public int get_special_chance() {
+		return special_chance;
+	}
 }

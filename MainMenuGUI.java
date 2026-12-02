@@ -385,11 +385,17 @@ public class MainMenuGUI {
 		JPanel actionsPanel = new JPanel(new GridLayout(1, 3, 14, 0));
 		actionsPanel.setOpaque(false);
 		JButton scavengeButton = styledButton("Scavenge");
+		JButton inventoryButton = styledButton("Inventory");
 		JButton fightButton = styledButton("Fight");
 		JButton travelButton = styledButton("Travel");
 		scavengeButton.addActionListener(event -> {
 			if (actions != null) {
 				actions.scavenge();
+			}
+		});
+		inventoryButton.addActionListener(event -> {
+			if (actions != null) {
+				actions.showInventory();
 			}
 		});
 		fightButton.addActionListener(event -> {
@@ -403,6 +409,7 @@ public class MainMenuGUI {
 			}
 		});
 		actionsPanel.add(scavengeButton);
+		actionsPanel.add(inventoryButton);
 		actionsPanel.add(fightButton);
 		actionsPanel.add(travelButton);
 		root.add(actionsPanel, BorderLayout.SOUTH);
@@ -534,11 +541,12 @@ public class MainMenuGUI {
 	}
 
 	/**
-	 * Set health display
-	 * @param label health label
+	 * Set status display
+	 * @param label effects label
 	 * @param bar health bar
 	 * @param current current health amount
 	 * @param maximum maximum health amount
+	 * @param effects String list of effects
 	 */
 	private void setHealth(JLabel label, JProgressBar bar, int current, int maximum, String effects) {
 		label.setText(effects);

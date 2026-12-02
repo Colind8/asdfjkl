@@ -1,5 +1,8 @@
 package characters;
 
+import effects.DexterEffect;
+import items.Item;
+
 /**
  * 
  * Snowman enemy
@@ -17,6 +20,9 @@ public class Snowman extends Enemy {
 	public Snowman(String name, String desc, int _a, int _b, int xp, int lv) {
 		super(name, desc, _a, _b, xp, lv);
 		set_damage(1);
+		set_special_chance(50);
+		add_immunity("Chilly");
+		add_drop(new Item("Snowball","It's cold",3,-1,new DexterEffect("Chilly", "chilled", 2, -3)));
 	}
 
 	@Override
@@ -32,6 +38,7 @@ public class Snowman extends Enemy {
 	 * @see characters.Enemy#attack(characters.Character)
 	 */
 	public String attack(Character character) {
-		return "null";
+		character.add_effect(new DexterEffect("Chilly", "chilled", 2, -3));
+		return character.get_name() + " has been chilled!";
 	}
 }

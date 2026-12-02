@@ -18,8 +18,9 @@ public class Slime extends Enemy {
 	public Slime(String name, String desc, int _a, int _b, int xp, int lv) {
 		super(name, desc, _a, _b, xp, lv);
 		set_damage(1);
-		add_drop(new Item("Slimeball","It can make things sticky.",1,-1,new DexterEffect("Slimed", "stickied", 3, 2)));
-		add_immunity("Slimed");
+		set_special_chance(20);
+		add_drop(new Item("Slimeball","It can make things sticky.",1,-1,new DexterEffect("Slimy", "slimed", 3, -2)));
+		add_immunity("Slimy");
 	}
 
 	@Override
@@ -35,7 +36,7 @@ public class Slime extends Enemy {
 	 * @see characters.Enemy#attack(characters.Character)
 	 */
 	public String attack(Character character) {
-		character.add_effect(new DexterEffect("Slimed", "stickied", 3, 2));
+		character.add_effect(new DexterEffect("Slimed", "slimed", 3, -2));
 		return character.get_name() + " has been slimed!";
 	}
 }

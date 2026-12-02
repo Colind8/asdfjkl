@@ -182,6 +182,26 @@ public class Menu {
 	}
 
 	/**
+	 * Display enemy attack miss
+	 * @param enemy enemy name
+	 * @param roll the dex roll
+	 * @param dex the dex of the enemy
+	 */
+	public void battle_enemy_miss(String enemy, int roll, int dex) {
+		System.out.println(enemy + "'s attack missed! (" + roll + " > " + dex + ")");
+		scnr.nextLine();
+	}
+
+	/**
+	 * Display enemy special attack
+	 * @param message string
+	 */
+	public void battle_enemy_special(String message) {
+		System.out.println(message);
+		scnr.nextLine();
+	}
+
+	/**
 	 * Display start of player's turn
 	 * @param player name
 	 */

@@ -22,7 +22,8 @@ public class Goblin extends Enemy {
 	@Override
 	public Goblin copy_for_encounter() {
 		Goblin copy = new Goblin(get_name(), get_desc(), get_max_hp(), get_max_df(), get_xp(), get_lv());
-		copy_drops_to(copy);
+		//copy_drops_to(copy);
+		//copy_immunities_to(copy);
 		return copy;
 	}
 
@@ -30,8 +31,7 @@ public class Goblin extends Enemy {
 	 * Apply attack
 	 * @see characters.Enemy#attack(characters.Character)
 	 */
-	public void attack(Character character) {
-		character.take_damage(get_dmg());
-		System.out.println(character.get_name() + " scratched for " + get_dmg() + " damage!");
+	public String attack(Character character) {
+		return "null";
 	}
 }

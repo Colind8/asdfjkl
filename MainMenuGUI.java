@@ -167,13 +167,15 @@ public class MainMenuGUI {
 	 * @param enemy enemy name
 	 * @param enemyHp enemy health
 	 * @param enemyMaxHp enemy max health
+	 * @param player_effects List of effects the player has
+	 * @param enemy_effects list of effects the enemy has
 	 */
-	public void updateCombatants(String player, int playerHp, int playerMaxHp,String enemy, int enemyHp, int enemyMaxHp) {
+	public void updateCombatants(String player, int playerHp, int playerMaxHp,String enemy, int enemyHp, int enemyMaxHp, String player_effects, String enemy_effects) {
 		playerName.setText(player);
 		enemyName.setText(enemy);
 		battleHeading.setText("Encounter: " + enemy);
-		setHealth(playerHealth, playerHealthBar, playerHp, playerMaxHp);
-		setHealth(enemyHealth, enemyHealthBar, enemyHp, enemyMaxHp);
+		setHealth(playerHealth, playerHealthBar, playerHp, playerMaxHp, player_effects);
+		setHealth(enemyHealth, enemyHealthBar, enemyHp, enemyMaxHp, enemy_effects);
 	}
 
 	/**
@@ -538,8 +540,8 @@ public class MainMenuGUI {
 	 * @param current current health amount
 	 * @param maximum maximum health amount
 	 */
-	private void setHealth(JLabel label, JProgressBar bar, int current, int maximum) {
-		label.setText(current + " / " + maximum + " HP");
+	private void setHealth(JLabel label, JProgressBar bar, int current, int maximum, String effects) {
+		label.setText(effects);
 		bar.setMaximum(maximum);
 		bar.setValue(Math.max(0, Math.min(current, maximum)));
 		bar.setString(current + " / " + maximum);

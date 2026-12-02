@@ -88,6 +88,8 @@ public class Battle {
 	 * Ends a turn
 	 */
 	public void end_turn() {
+		player.set_dexterity(20);
+		get_enemy(0).set_dexterity(20);
 		if (is_all_enemies_dead()) {
 			end_battle();
 		} else if (player.get_hp() <= 0) {
@@ -116,12 +118,23 @@ public class Battle {
 		if (is_enemy_dead(turn_index - 1)) {
 			end_turn();
 		} else {
+			
 			Enemy enemy = get_enemy(turn_index - 1);
-			player.change_hp(-(enemy.get_dmg()));
 			menu.battle_enemy_ready(enemy.get_name());
 			String effects_ran = enemy.run_effects();
 			menu.battle_enemy_effect(effects_ran);
-			menu.battle_enemy_attack(enemy.get_name(), enemy.get_dmg());
+
+			int dex_roll = (int)(Math.random() * 20) + 1;
+			if (dex_roll <= enemy.get_dex()) { // attack hits
+				player.take_damage(enemy.get_dmg());
+				menu.battle_enemy_attack(enemy.get_name(), enemy.get_dmg());
+				if ((Math.random() * 20) > 15) {
+					menu.battle_enemy_special(enemy.attack(player));
+				}
+			} else { // attack misses
+				menu.battle_enemy_miss(enemy.get_name(), dex_roll, enemy.get_dex());
+			}
+			
 			end_turn();
 		}
 	}

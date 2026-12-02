@@ -1,5 +1,6 @@
 package characters;
-
+import effects.DexterEffect;
+import items.Item;
 /**
  * 
  * Slime enemy
@@ -17,12 +18,15 @@ public class Slime extends Enemy {
 	public Slime(String name, String desc, int _a, int _b, int xp, int lv) {
 		super(name, desc, _a, _b, xp, lv);
 		set_damage(1);
+		add_drop(new Item("Slimeball","It can make things sticky.",1,-1,new DexterEffect("Slimed", "stickied", 3, 2)));
+		add_immunity("Slimed");
 	}
 
 	@Override
 	public Slime copy_for_encounter() {
 		Slime copy = new Slime(get_name(), get_desc(), get_max_hp(), get_max_df(), get_xp(), get_lv());
-		copy_drops_to(copy);
+		//copy_drops_to(copy);
+		//copy_immunities_to(copy);
 		return copy;
 	}
 
@@ -30,8 +34,8 @@ public class Slime extends Enemy {
 	 * Apply attack
 	 * @see characters.Enemy#attack(characters.Character)
 	 */
-	public void attack(Character character) {
-		character.take_damage(get_dmg());
-		System.out.println(character.get_name() + " slimed for " + get_dmg() + " damage!");
+	public String attack(Character character) {
+		character.add_effect(new DexterEffect("Slimed", "stickied", 3, 2));
+		return character.get_name() + " has been slimed!";
 	}
 }

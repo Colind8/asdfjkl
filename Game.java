@@ -1,5 +1,4 @@
 import characters.Enemy;
-import effects.HealingEffect;
 import items.Item;
 import Map.Greenly;
 import Map.Location;
@@ -114,16 +113,6 @@ public class Game {
 				+ " appears. Brew ingredients into a potion and choose a target.");
 		refreshBattleView();
 		battle.start_battle();
-	}
-
-	/**
-	 * This method was mostly used for quickly testing.
-	 * @param inventory
-	 */
-	private void addStartingItems(Inventory inventory) {
-		inventory.add_item(new Item("Roses", "Offer a lovely helping of thorns.", 10,0, 3));
-		inventory.add_item(new Item("Daisies", "It has a healing aura to it", 3, -1, new HealingEffect("Healing", "healed", 2, 3)));
-		inventory.add_item(new Item("Poison Ivy", "It has an anti-healing aura to it", 3, -1, new HealingEffect("Healing", "poisoned", 5, -1)));
 	}
 
 	/**
@@ -261,12 +250,15 @@ public class Game {
 			return;
 		}
 		gui.updateCombatants(
-				battle.get_player().get_name(),
-				battle.get_player().get_hp(),
-				battle.get_player().get_max_hp(),
-				battle.get_enemy(0).get_name(),
-				battle.get_enemy(0).get_hp(),
-				battle.get_enemy(0).get_max_hp());
+			battle.get_player().get_name(),
+			battle.get_player().get_hp(),
+			battle.get_player().get_max_hp(),
+			battle.get_enemy(0).get_name(),
+			battle.get_enemy(0).get_hp(),
+			battle.get_enemy(0).get_max_hp(),
+			battle.get_player().get_effects_list(),
+			battle.get_enemy(0).get_effects_list()
+		);
 	}
 
 	/**
@@ -467,6 +459,28 @@ public class Game {
 		@Override
 		public void battle_enemy_attack(String name, int damage) {
 			gui.appendBattleLog(name + " dealt " + damage + " damage.");
+			refreshBattleView();
+		}
+
+		/**		(non-Javadoc)
+		 * 
+		 * @see Menu#battle_enemy_miss(java.lang.String, int)
+		 */
+		@Override
+		public void battle_enemy_miss(String enemy, int roll, int dex) {
+			gui.appendBattleLog(enemy + "'s attack missed! (" + roll + " > " + dex + ")");
+			refreshBattleView();
+		}
+
+		/**		(non-Javadoc)
+		 * 
+		 * @see Menu#battle_enemy_special(java.lang.String)
+		 */
+		@Override
+		public void battle_enemy_special(String message) {
+			if (message != "null") {
+				gui.appendBattleLog(message);
+			}
 			refreshBattleView();
 		}
 

@@ -124,11 +124,17 @@ public class Brew {
 		for (int i = 0; i < ingredients.size(); i++) {
 			switch (ingredients.get(i).get_type()) {
 				case -1: // apply affect
-					System.out.println("Adding effect.");
-					character.add_effect(get_effect(i));
+					boolean immune = false;
+					for (int j = 0; j < character.get_immunities_size(); j++) {
+						if (get_effect(i).get_name() == character.get_immunity(j)) {
+							immune = true;
+						}
+					}
+					if (!immune) {
+						character.add_effect(get_effect(i));
+					}
 					break;
 				case 0: // apply flat damage
-					System.out.println("Increasing flat.");
 					flat_damage += ingredients.get(i).get_flat_increase();
 					break;
 			}			

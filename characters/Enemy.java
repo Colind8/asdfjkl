@@ -30,14 +30,27 @@ public abstract class Enemy extends Character {
 		drops.add(item);
 	}
 
+	/**
+	 * Return the amount of drops in the drops list
+	 * @return int
+	 */
 	public int get_drops_size() {
 		return drops.size();
 	}
 
+	/**
+	 * Return the item drop at the index
+	 * @param index of drop list
+	 * @return item
+	 */
 	public Item get_drop(int index) {
 		return drops.get(index);
 	}
 
+	/**
+	 * Moves drops to a copy
+	 * @param copy enemy copy
+	 */
 	protected void copy_drops_to(Enemy copy) {
 		for (Item drop : drops) {
 			copy.add_drop(drop.copy());
@@ -53,6 +66,7 @@ public abstract class Enemy extends Character {
 	/**
 	 * To be implemented: the unique attack
 	 * @param character character to apply attack to
+	 * @return Special Attack message
 	 */
-	public abstract void attack(Character character);
+	public abstract String attack(Character character);
 }

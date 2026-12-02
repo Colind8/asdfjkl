@@ -15,6 +15,7 @@ public class Character {
 	private int max_df;
 	private int dmg, dex;
 	private ArrayList<Effect> effects = new ArrayList<Effect>();
+	private ArrayList<String> immunities = new ArrayList<String>();
 
 	/**
 	 * Creates a character
@@ -138,6 +139,21 @@ public class Character {
 	}
 
 	/**
+	 * Returns a list of all effects applied to the character.
+	 * @return String
+	 */
+	public String get_effects_list() {
+		String str = "";
+		for (int i = 0; i < get_effects_size(); i++) {
+			str += get_effect(i).get_name();
+			if (i != get_effects_size() - 1) {
+				str += ", ";
+			}
+		}
+		return str;
+	}
+
+	/**
 	 * Set the damage using a formula (base )
 	 * @param base Amount of damage when at level zero
 	 */
@@ -151,6 +167,21 @@ public class Character {
 	 */
 	public void set_dexterity(int dex) {
 		this.dex = dex;
+	}
+
+	/**
+	 * Changes dexterity by the amount specified. Will not go below zero or above 20.
+	 * @param amount to change it by
+	 */
+	public void change_dexterity(int amount) {
+		int new_amount = get_dex() + amount;
+		if (new_amount > 20) {
+			set_dexterity(20);
+		} else if (new_amount < 0) {
+			set_dexterity(0);
+		} else {
+			set_dexterity(new_amount);
+		}
 	}
 
 	/**
@@ -225,5 +256,40 @@ public class Character {
 			}
 		}
 		return str;
+	}
+
+	/**
+	 * Adds an Effect (by name) to the immunities list
+	 * @param effect Effect name
+	 */
+	public void add_immunity(String effect) {
+		immunities.add(effect);
+	}
+
+	/**
+	 * Return the amount of immunities in the immunity list
+	 * @return int
+	 */
+	public int get_immunities_size() {
+		return immunities.size();
+	}
+
+	/**
+	 * Return the effect name at the index
+	 * @param index of immunity list
+	 * @return String
+	 */
+	public String get_immunity(int index) {
+		return immunities.get(index);
+	}
+
+	/**
+	 * Moves immunities to a copy
+	 * @param copy enemy copy
+	 */
+	protected void copy_immunities_to(Enemy copy) {
+		for (int i = 0; i < get_immunities_size(); i++) {
+			copy.add_immunity(get_immunity(i));
+		}
 	}
 }

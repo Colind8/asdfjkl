@@ -110,7 +110,7 @@ public class Player {
 
 	/**
 	 * Changes the current location
-	 * @param location
+	 * @param location to replace location with
 	 */
 	public void set_location(Location location) {
 		current_location = location;

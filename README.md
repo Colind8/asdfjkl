@@ -5,8 +5,10 @@ Colin C.
 # The Alchemist
 This is a turn-based adventure game where you brew potions to defeat enemies.
 
+![Game Preview](./preview.PNG)
+
 ## Setup
-Requires Java 25. Entry-point class is `Game.java`.
+Requires Java 21. Entry-point class is `Game.java`.
 
 To play, run `java Game.java`.
 
@@ -21,7 +23,11 @@ When you're in a fight, you must use your scavenged resources to brew potions. E
 - Potion brewing
 - Enemy implementation
 - Status effects
-- explorable world
+- Explorable world
+- Scavenge for items
+
+## Limitations
+- None as far as I'm aware. 
 
 # AI Disclosure
 This project is partially AI generated under the supervision of a human. Most AI work was used for creating the GUI while all the backend systems remain human-made.

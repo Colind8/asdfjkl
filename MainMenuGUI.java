@@ -29,18 +29,73 @@ public class MainMenuGUI {
 	 * Interface for actions that the GUI can trigger. Implemented by the Game class.
 	 */
 	public interface Actions {
+		/**
+		 * Interface for startGame
+		 * @param playerName player name
+		 */
 		void startGame(String playerName);
+		
+		/**
+		 * Interface for startGame
+		 */
 		void scavenge();
+
+		/**
+		 * Interface for startEncounter
+		 */
 		void startEncounter();
+
+		/**
+		 * Interface for travel
+		 */
 		void travel();
+
+		/**
+		 * Interface for battleComplete
+		 */
 		void battleComplete();
+
+		/**
+		 * Interface for brewPotion
+		 */
 		void brewPotion();
+
+		/**
+		 * Interface for showInventory
+		 */
 		void showInventory();
+
+		/**
+		 * Interface for showStatus
+		 */
 		void showStatus();
+
+		/**
+		 * Interface for leaveBattle
+		 */
 		void leaveBattle();
+
+		/**
+		 * Interface for addIngredient
+		 * @param index index of ingredient
+		 */
 		void addIngredient(int index);
+
+		/**
+		 * Interface for removeIngredient
+		 * @param index index of ingredient
+		 */
 		void removeIngredient(int index);
+
+		/**
+		 * Interface for throwPotion
+		 * @param targetPlayer true = player, false = enemy
+		 */
 		void throwPotion(boolean targetPlayer);
+
+		/**
+		 * Interface for cancelBrew
+		 */
 		void cancelBrew();
 	}
 
@@ -76,7 +131,7 @@ public class MainMenuGUI {
 
 	/**
 	 * Constructor for the frame and all of its screens.
-	 * @param frame
+	 * @param frame JFrame of the application
 	 */
 	public MainMenuGUI(JFrame frame) {
 		this.frame = frame;
@@ -95,7 +150,7 @@ public class MainMenuGUI {
 
 	/**
 	 * Set the actions of the GUI
-	 * @param actions
+	 * @param actions the actions
 	 */
 	public void setActions(Actions actions) {
 		this.actions = actions;
@@ -132,8 +187,8 @@ public class MainMenuGUI {
 
 	/**
 	 * Displays a message window
-	 * @param title
-	 * @param message
+	 * @param title frame title
+	 * @param message dialog message
 	 */
 	public void showMessage(String title, String message) {
 		JOptionPane.showMessageDialog(frame, message, title, JOptionPane.INFORMATION_MESSAGE);

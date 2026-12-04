@@ -203,7 +203,7 @@ public class Character {
 
 	/***
 	 * Applies damage effects 
-	 * @param amount
+	 * @param amount of damage being taken
 	 */
 	public void take_damage(int amount) {
 		double a = amount * (1 - (df * 0.01));

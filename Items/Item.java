@@ -18,7 +18,8 @@ public class Item {
 	 * @param name name of the item
 	 * @param desc description of the item
 	 * @param amount amount of the item
-	 * @param type -1: effect, flats 0: damage, 1: health, 2: defense, 3: dexterity
+	 * @param type -1: effect, flats 0: damage
+	 * @param effect The effect the item will apply to a brew
 	 */
 	public Item(String name, String desc, int amount, int type, Effect effect) {
 		this.name = name;
@@ -34,8 +35,8 @@ public class Item {
 	 * @param name name of the item
 	 * @param desc description of the item
 	 * @param amount amount of the item
+	 * @param type -1: effect, flats 0: damage
 	 * @param flat_increase effect object the item applies
-	 * @param flat_type 0: damage, 1: health, 2: defense, 3: dexterity
 	 */
 	public Item(String name, String desc, int amount, int type, int flat_increase) {
 		this.name = name;

@@ -21,7 +21,7 @@ public class Game {
 
 	/**
 	 * The main class
-	 * @param args
+	 * @param args java arguments unused
 	 */
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(() -> new Game().showWindow());
@@ -275,7 +275,9 @@ public class Game {
 	 */
 	private class GuiActions implements MainMenuGUI.Actions {
 		/**		(non-Javadoc)
+		 * onclick of begin adventure button.
 		 * 
+		 * Starts the game with the chosen player name.
 		 * @see MainMenuGUI.Actions#startGame(java.lang.String)
 		 */
 		@Override
@@ -284,7 +286,9 @@ public class Game {
 		}
 
 		/**		(non-Javadoc)
+		 * onclick of the scavenge button.
 		 * 
+		 * Adds a random item to the player's inventory
 		 * @see MainMenuGUI.Actions#scavenge()
 		 */
 		@Override
@@ -293,7 +297,9 @@ public class Game {
 		}
 
 		/**		(non-Javadoc)
+		 * Onclick of the fight button.
 		 * 
+		 * Begins a fight.
 		 * @see MainMenuGUI.Actions#startEncounter()
 		 */
 		@Override
@@ -302,7 +308,9 @@ public class Game {
 		}
 
 		/**		(non-Javadoc)
+		 * Onclick of the travel button.
 		 * 
+		 * Opens the travel menu.
 		 * @see MainMenuGUI.Actions#travel()
 		 */
 		@Override
@@ -311,7 +319,9 @@ public class Game {
 		}
 
 		/**		(non-Javadoc)
+		 * Onclick of the leave battle button (after winning).
 		 * 
+		 * Goes back to the location overview.
 		 * @see MainMenuGUI.Actions#battleComplete()
 		 */
 		@Override
@@ -320,7 +330,9 @@ public class Game {
 		}
 
 		/**		(non-Javadoc)
+		 * Onclick of the brew potion button.
 		 * 
+		 * Opens the brew menu.
 		 * @see MainMenuGUI.Actions#brewPotion()
 		 */
 		@Override
@@ -329,7 +341,9 @@ public class Game {
 		}
 
 		/**		(non-Javadoc)
+		 * Onclick of the Inventory button.
 		 * 
+		 * Opens the Inventory.
 		 * @see MainMenuGUI.Actions#showInventory()
 		 */
 		@Override
@@ -338,7 +352,9 @@ public class Game {
 		}
 
 		/**		(non-Javadoc)
+		 * Onclick of the Status button.
 		 * 
+		 * Opens the status display.
 		 * @see MainMenuGUI.Actions#showStatus()
 		 */
 		@Override
@@ -347,7 +363,9 @@ public class Game {
 		}
 
 		/**		(non-Javadoc)
+		 * Onclick of the leave battle button.
 		 * 
+		 * Goes back to the location overview.
 		 * @see MainMenuGUI.Actions#leaveBattle()
 		 */
 		@Override
@@ -356,7 +374,9 @@ public class Game {
 		}
 
 		/**		(non-Javadoc)
+		 * Onclick of an item in the inventory on the brew menu.
 		 * 
+		 * Moves ingredient to the brew.
 		 * @see MainMenuGUI.Actions#addIngredient(int)
 		 */
 		@Override
@@ -365,7 +385,9 @@ public class Game {
 		}
 
 		/**		(non-Javadoc)
+		 * Onclick of an item in the brew on the brew menu.
 		 * 
+		 * Moves ingredient to the inventory.
 		 * @see MainMenuGUI.Actions#removeIngredient(int)
 		 */
 		@Override
@@ -374,7 +396,9 @@ public class Game {
 		}
 
 		/**		(non-Javadoc)
+		 * Onclick of the character in the throw potion menu.
 		 * 
+		 * Throws the created brew at the selected character.
 		 * @see MainMenuGUI.Actions#throwPotion(boolean)
 		 */
 		@Override
@@ -383,7 +407,9 @@ public class Game {
 		}
 
 		/**		(non-Javadoc)
+		 * Onclick of the cancel brew button.
 		 * 
+		 * Closes the brew menu.
 		 * @see MainMenuGUI.Actions#cancelBrew()
 		 */
 		@Override
